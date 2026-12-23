@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # The release and Live API workflows run these jobs first: nothing is published, and no live
+  # test runs, without them. The live tests are in live.yml.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Cypress 16 and the test tools need Node 22 or newer; Node 20 is checked in `older`.
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The build tool (tsup) needs Node 22.18+, 24.11+ or 26+, so the package is built on Node 24.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: package-lock.json matches package.json
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          git diff --exit-code -- package-lock.json
+      - name: Build and type check
+        run: npm run typecheck
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --version
+      - name: The plugin's tasks, against a stand-in for the API
+        run: npm test
+      - name: The commands in a real Cypress, against the stand-in
+        run: npx cypress run
+      - name: Install the packed package in new projects and use it
+        run: |
+          npm run test:package
+          npm run test:package -- "" cjs
+
+  # The oldest Cypress and Node the package supports, with the packed package.
+  older:
+    name: Cypress ${{ matrix.cypress }} on Node ${{ matrix.node }} (${{ matrix.kind }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { cypress: 13.17.0, node: 20, kind: cjs }
+          - { cypress: 15.21.2, node: 20, kind: esm }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node test/package/check.mjs ${{ matrix.cypress }} ${{ matrix.kind }}

@@ -1,0 +1,100 @@
+{
+  "name": "@quickinbox/cypress",
+  "version": "0.1.0",
+  "description": "Test signup, login and password-reset emails in Cypress: a fresh real inbox for every test, wait for the email, then read its OTP code or verification link. SMS and 2FA codes too. Powered by QuickInbox.",
+  "keywords": [
+    "cypress",
+    "cypress-plugin",
+    "email-testing",
+    "sms-testing",
+    "otp",
+    "magic-link",
+    "verification-code",
+    "2fa",
+    "totp",
+    "e2e-testing",
+    "test-automation",
+    "test-inbox",
+    "quickinbox"
+  ],
+  "homepage": "https://quickinbox.net/business-api-docs?utm_source=npm&utm_medium=plugin",
+  "bugs": {
+    "email": "support@quickinbox.net"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quickinbox/quickinbox-cypress.git"
+  },
+  "license": "MIT",
+  "author": "QuickInbox <support@quickinbox.net> (https://quickinbox.net)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./plugin": {
+      "import": {
+        "types": "./dist/plugin.d.ts",
+        "default": "./dist/plugin.js"
+      },
+      "require": {
+        "types": "./dist/plugin.d.cts",
+        "default": "./dist/plugin.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "plugin": [
+        "./dist/plugin.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/index.cjs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "cypress": ">=13.0.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "npm run build && tsc --noEmit",
+    "test": "vitest run",
+    "test:cypress": "npm run build && cypress run",
+    "test:package": "node test/package/check.mjs",
+    "test:live": "npm run build && cypress run --config-file cypress.live.config.ts",
+    "demo": "npm run build && node scripts/demo.mjs"
+  },
+  "devDependencies": {
+    "@quickinbox/playwright": "^0.1.0",
+    "@types/node": "^22.20.8",
+    "cypress": "^16.7.0",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

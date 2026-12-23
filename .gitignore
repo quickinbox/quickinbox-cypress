@@ -1,0 +1,13 @@
+node_modules/
+dist/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+examples/signup-demo/cypress/screenshots/
+examples/signup-demo/cypress/videos/
+examples/signup-demo/cypress/downloads/
+*.tgz
+.env
+.env.*
+cypress.env.json
+.DS_Store
